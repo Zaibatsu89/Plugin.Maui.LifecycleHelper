@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  # Optionally set MAUI_VERSION as a repository variable (Settings > Variables) or via workflow_dispatch input
+  MAUI_VERSION: ${{ vars.MAUI_VERSION }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install .NET MAUI workload
+        run: |
+          dotnet workload install maui
+
+      - name: Restore
+        run: |
+          if [ -n "${MAUI_VERSION}" ]; then
+            dotnet restore src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -p:MauiVersion=${MAUI_VERSION}
+          else
+            dotnet restore src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj
+          fi
+
+      - name: Build
+        run: |
+          if [ -n "${MAUI_VERSION}" ]; then
+            dotnet build src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -c Release -p:MauiVersion=${MAUI_VERSION} --no-incremental
+          else
+            dotnet build src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -c Release --no-incremental
+          fi
