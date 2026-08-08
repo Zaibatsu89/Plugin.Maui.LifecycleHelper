@@ -48,7 +48,10 @@ jobs:
       - name: Get version information from tag
         id: tag
         run: |
-          echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          # strip refs/tags/ prefix and leading 'v' if present
+          ver="${GITHUB_REF#refs/tags/}"
+          ver="${ver#v}"
+          echo "version=$ver" >> $GITHUB_OUTPUT
 
       - name: Restore
         run: |
