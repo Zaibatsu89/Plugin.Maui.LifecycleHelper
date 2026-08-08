@@ -61,6 +61,14 @@ jobs:
             dotnet restore src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj
           fi
 
+      - name: Build
+        run: |
+          if [ -n "${MAUI_VERSION}" ]; then
+            dotnet build src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -c Release -p:MauiVersion=${MAUI_VERSION} --no-incremental
+          else
+            dotnet build src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -c Release --no-incremental
+          fi
+
       - name: Pack
         run: |
           mkdir -p artifacts
