@@ -50,6 +50,14 @@ jobs:
         run: |
           echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
+      - name: Restore
+        run: |
+          if [ -n "${MAUI_VERSION}" ]; then
+            dotnet restore src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -p:MauiVersion=${MAUI_VERSION}
+          else
+            dotnet restore src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj
+          fi
+
       - name: Pack
         run: |
           mkdir -p artifacts
