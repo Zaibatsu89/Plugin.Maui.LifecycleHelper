@@ -75,4 +75,8 @@ Basically the template for this plugin. We have been using this in our .NET MAUI
 
 ## Changelog
 
+- Version 1.1.0
+  - **New:** Target framework updated to .NET 10.0
+  - Improved compatibility with latest .NET MAUI features
+
 - Version 1.0.0

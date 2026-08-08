@@ -1,0 +1,66 @@
+name: Release - NuGet
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  MAUI_VERSION: ${{ vars.MAUI_VERSION }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install .NET MAUI Workload (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          dotnet workload install maui-android
+
+      - name: Install .NET MAUI Workload (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet workload install maui-windows
+
+      - name: Install .NET MAUI Workload (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          dotnet workload install maccatalyst
+
+      - name: Verify commit exists in origin/main
+        run: |
+          git fetch origin main --depth=1
+          if ! git merge-base --is-ancestor $GITHUB_SHA origin/main; then
+            echo "Commit $GITHUB_SHA not in origin/main" && exit 1
+          fi
+
+      - name: Get version information from tag
+        id: tag
+        run: |
+          echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Pack
+        run: |
+          mkdir -p artifacts
+          if [ -n "${MAUI_VERSION}" ]; then
+            dotnet pack src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -c Release -p:PackageVersion=${{ steps.tag.outputs.version }} -p:MauiVersion=${MAUI_VERSION} --no-build -o ./artifacts
+          else
+            dotnet pack src/Plugin.Maui.LifecycleHelper/Plugin.Maui.LifecycleHelper.csproj -c Release -p:PackageVersion=${{ steps.tag.outputs.version }} --no-build -o ./artifacts
+          fi
+
+      - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push ./artifacts/*.nupkg -k $NUGET_API_KEY -s https://api.nuget.org/v3/index.json
