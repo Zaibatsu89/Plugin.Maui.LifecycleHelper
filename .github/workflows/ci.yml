@@ -24,9 +24,21 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Install .NET MAUI workload
+      - name: Install .NET MAUI workload (Linux)
+        if: runner.os == 'Linux'
         run: |
-          dotnet workload install maui
+          dotnet workload install maui-android
+
+      - name: Install .NET MAUI workload (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet workload install maui-windows
+
+      - name: Install .NET MAUI workload (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          dotnet workload install maccatalyst
 
       - name: Restore
         run: |
